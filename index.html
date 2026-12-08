@@ -7,15 +7,15 @@
 body{background:var(--bg);color:var(--ink);font:400 14px/1.6 Pretendard,"Apple SD Gothic Neo",sans-serif;letter-spacing:-.015em;word-break:keep-all;-webkit-font-smoothing:antialiased;overflow-x:hidden}
 button,input{font:inherit;letter-spacing:inherit;color:inherit;border-radius:0;-webkit-appearance:none;appearance:none}button{cursor:pointer;border:0;background:none;padding:0;text-align:left}
 main{position:relative;max-width:480px;margin:0 auto;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;padding:0 22px;overflow:hidden}
-.top{display:flex;justify-content:space-between;align-items:flex-start;padding-top:24px;position:relative;z-index:2}
+.top{display:flex;justify-content:center;padding-top:26px;position:relative;z-index:2}
 .logo{font:400 17px/1.02 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:.01em;text-align:center}
-#alt,#re{min-height:44px;margin-top:-11px;font-size:14px}#alt{width:44px;margin-right:-2px;display:flex;align-items:center;justify-content:flex-end}#re{display:none}
+#re{display:none;position:absolute;right:0;top:21px;min-height:44px;font-size:14px}
 .hero{flex:1;display:flex;flex-direction:column;padding-bottom:22px}
 .pic{flex:1;position:relative;min-height:300px;margin:0 -22px}.pic img{position:absolute;height:72%;max-height:560px;top:50%;left:47%;transform:translate(-57%,-50%);display:block}
 h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .b{display:flex;align-items:center;justify-content:center;width:100%;height:58px;background:var(--ink);color:#fff;font-size:15px;font-weight:500;text-decoration:none}
 #go{margin-top:14px;position:relative}
-body.on .hero,body.on #alt{display:none}body.on #re{display:block}
+body.on .hero{display:none}body.on #re{display:block}
 #sb{display:none;padding:8px 0 24px}body.s #sb{display:block}body.on.s #sb{order:5}body.s:not(.on) .pic{min-height:230px}
 label{display:block;font-size:13px;color:var(--sub)}input{width:100%;height:46px;padding:0;border:0;border-bottom:1px solid var(--ink);background:none;font-size:16px}input::placeholder{color:#a0a0a6}input:focus{outline:0}
 #sg button{display:block;width:100%;min-height:48px;border-bottom:1px solid var(--line)}
@@ -30,7 +30,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--ink);outline-offset
 #more{display:none;height:56px;color:var(--sub)}body.on #more:not([hidden]){display:block}
 footer{display:none;margin-top:auto;padding:14px 0 34px;font-size:12px;line-height:1.7;color:var(--sub)}body.on footer{display:block;order:6}
 </style></head><body><main>
-<div class="top"><div class="logo">Aigoo<br>Baeya</div><button id="alt" aria-label="장소로 찾기"><svg width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path transform="matrix(-1 0 0 1 28 0)" d="M4 3.5h7M4.8 3.5v10.3h5.4V3.5M4.8 13.8h18.7M23.5 13.8c0 4.2-2.9 7-6.9 7.4l.9 3.8H7.2l.6-4.6c-1.900-1.300-3-3.600-3-6.600"/></svg></button><button id="re">다시 찾기</button></div>
+<div class="top"><div class="logo">Aigoo<br>Baeya</div><button id="re">다시 찾기</button></div>
 <section class="hero"><div class="pic"><img src="walk.jpg" alt="휴지를 끼고 급하게 걸어가는 남자"></div><h1>제일 가까운 화장실</h1><button id="go" class="b">제일 가까운 화장실 찾기</button></section>
 <div id="sb"><label for="q">역이나 건물 이름</label><input id="q" autocomplete="off" placeholder="강남역" enterkeyhint="search"><div id="sg"></div></div>
 <p id="msg" role="status"></p><div id="r"></div><button id="more">더 보기</button>
@@ -61,7 +61,7 @@ function draw(){if(!L.length){$('r').innerHTML='';$('more').hidden=true;return}
   if(A){location.href=`intent://${p}#Intent;scheme=nmap;action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;package=com.nhn.android.nmap;S.browser_fallback_url=${encodeURIComponent(web)};end`;return}
   const t=setTimeout(()=>{if(!document.hidden)location.href=web},1800);document.addEventListener('visibilitychange',()=>clearTimeout(t),{once:true});addEventListener('pagehide',()=>clearTimeout(t),{once:true});location.href='nmap://'+p};
  $('r').querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{sel=+b.dataset.i;draw();scrollTo({top:0})});$('more').hidden=shown>=L.length}
-const S=()=>{document.body.classList.add('s');$('q').focus();$('sb').scrollIntoView({block:'center'})};$('alt').onclick=S;
+const S=()=>{document.body.classList.add('s');$('q').focus();$('sb').scrollIntoView({block:'center'})};
 $('more').onclick=()=>{shown+=5;draw()};
 $('re').onclick=()=>$('go').onclick();
 $('go').onclick=()=>{$('msg').textContent='위치 찾는 중';const f=()=>{$('msg').textContent='위치를 못 잡았습니다. 근처 역 이름을 넣어주세요.';S()};

@@ -91,11 +91,14 @@ $('q').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)$('sg').querySelector('b
 // 버스
 let CD=[],BI,B,at=-1,pos=null,wid=null,man=false,bt=0;
 const cl=document.body.classList,nb=s=>s.replace(/\s|번$|버스$/g,'').toUpperCase(),H1=['','다음 정거장','다다음 정거장','세 정거장 뒤','네 정거장 뒤','다섯 정거장 뒤','여섯 정거장 뒤','일곱 정거장 뒤','여덟 정거장 뒤','아홉 정거장 뒤','열 정거장 뒤'];
-const gps=()=>{if(wid!==null||!navigator.geolocation)return;wid=navigator.geolocation.watchPosition(p=>{const c=p.coords,o=pos;pos={a:c.latitude,o:c.longitude,h:c.speed>2&&c.heading!=null&&!isNaN(c.heading)?c.heading:null,t:Date.now()};
-  if(pos.h===null&&o){const r=o.ref||o;const m=dist(r.a,r.o,pos.a,pos.o);if(m>60&&c.accuracy<50&&Date.now()-r.t<6e4)pos.h=brg(r.a,r.o,pos.a,pos.o);else if(Date.now()-r.t<6e4)pos.ref={a:r.a,o:r.o,t:r.t}}
+const gps=()=>{if(wid!==null||!navigator.geolocation)return;wid=navigator.geolocation.watchPosition(p=>{const c=p.coords,o=pos;pos={a:c.latitude,o:c.longitude,h:null,t:Date.now()};
+  if(c.speed>1.5&&c.heading!=null&&!isNaN(c.heading)){pos.h=c.heading;pos.ht=pos.t}
+  else{const r=o&&(o.ref||o);if(r&&pos.t-r.t<9e4){const m=dist(r.a,r.o,pos.a,pos.o);if(m>Math.max(25,c.accuracy*1.2)){pos.h=brg(r.a,r.o,pos.a,pos.o);pos.ht=pos.t}else pos.ref={a:r.a,o:r.o,t:r.t}}
+   if(pos.h===null&&o&&o.h!=null&&pos.t-o.ht<12e4){pos.h=o.h;pos.ht=o.ht}}
   if(B&&!man)move()},()=>{if(!pos){pos=false;if(B&&!man)pickStop('위치를 못 잡았습니다. 방금 지난 정거장을 골라주세요.')}},{enableHighAccuracy:true,timeout:12000,maximumAge:5000})};
 function stop(){if(wid!==null)navigator.geolocation.clearWatch(wid);wid=null;pos=null;B=null;bt++;$('br').innerHTML='';$('bm').textContent=''}
 const brg=(a,b,c,d)=>(Math.atan2((d-b)*Math.cos(a*Math.PI/180),c-a)*180/Math.PI+360)%360;
+navigator.permissions?.query({name:'geolocation'}).then(p=>{if(p.state==='granted')gps()}).catch(()=>{});
 function busIn(){stop();at=-1;man=false;cl.remove('on','s','bo');cl.add('bus');BI??=J('b/i.json').catch(()=>{BI=null;return null});gps();let v='';try{v=localStorage.bus||''}catch(e){}$('bn').value=v;$('bl').innerHTML='';scrollTo(0,0);$('bn').focus();$('bn').select()}
 $('bg').onclick=busIn;
 $('bn').oninput=async()=>{const v=nb($('bn').value);if(!v){$('bl').innerHTML='';return}const I=await BI;if(!I||v!==nb($('bn').value))return;
@@ -109,6 +112,7 @@ $('bf').onsubmit=async e=>{e.preventDefault();const v=nb($('bn').value);if(!v)re
  for(let i=0;i<40&&pos===null&&navigator.geolocation;i++)await wait(200);if(me!==bt)return;
  if(pos){const k=c.filter(x=>pos.a>x[5]-.01&&pos.a<x[7]+.01&&pos.o>x[6]-.012&&pos.o<x[8]+.012);if(k.length)c=k;else if(c.length>1)return askRoute(c,'근처에 이 번호 버스가 없습니다. 타고 있는 버스를 골라주세요.')}
  else if(c.length>1)return askRoute(c,'같은 번호가 여러 대 있습니다.');
+ if(pos&&pos.h===null){$('bm').textContent='가는 방향 잡는 중';for(let i=0;i<20&&pos&&pos.h===null;i++)await wait(200);if(me!==bt)return}
  try{const D=await Promise.all(c.slice(0,12).map(x=>J('b/'+x[1]+'.json')));if(me!==bt)return;
   if(D.length>1){D.forEach(d=>d.q=near(d)[0]?.m??9e9);D.sort((a,b)=>a.q-b.q)}CD=c;start(D[0])}catch(e){if(me===bt)$('bm').textContent='인터넷이 불안정합니다. 다시 눌러주세요.'}};
 function askRoute(c,m){CD=c;B=null;$('bm').textContent=m;cl.add('bo');$('br').innerHTML='<div class="pk"></div>';c.forEach(x=>{const b=document.createElement('button');b.innerHTML=`<b>${E(x[2])} ${E(x[0])}</b><span>${E(x[3])}, ${E(x[4])}</span>`;b.onclick=async()=>{const me=++bt;try{const d=await J('b/'+x[1]+'.json');if(me===bt)start(d)}catch(e){$('bm').textContent='인터넷이 불안정합니다. 다시 눌러주세요.'}};$('br').firstChild.append(b)})}
@@ -120,7 +124,7 @@ function near(d){const s=d.s,r=Math.PI/180,kx=111320*Math.cos(pos.a*r),ky=111000
   L.push({i,m,z,ok:m<Math.max(450,len*.35)})}
  return L.sort((a,b)=>a.z-b.z||b.i-a.i)}
 function move(){const L=near(B);
- if(at>=0){const c=L.filter(x=>x.i>=at&&x.i<=at+6&&x.ok)[0];if(c&&c.i!==at){at=c.i;show()}return}
+ if(at>=0){const c=L.filter(x=>x.i>=at&&x.i<=at+6&&x.ok)[0];if(pos.h!=null&&L[0].ok&&L[0].m<150&&(!c||c.z-L[0].z>150)){at=L[0].i;show();return}if(c&&c.i!==at){at=c.i;show()}return}
  const k=L.filter(x=>x.ok);if(!k.length){pickStop('버스 길에서 떨어져 있습니다. 방금 지난 정거장을 골라주세요.');return}
  const g=[k[0]];for(const x of k)if(g.length<3&&x.z<k[0].z+120&&g.every(y=>Math.abs(y.i-x.i)>3))g.push(x);
  if(g.length<2||pos.h!=null){at=g[0].i;show();return}
